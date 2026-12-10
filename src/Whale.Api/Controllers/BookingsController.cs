@@ -38,12 +38,16 @@ public sealed class BookingsController(
     [HttpGet("{id:int}")]
     public ActionResult<BookingDetails> Get(int id)
     {
-        if (!TryGetCaller(out _))
+        if (!TryGetCaller(out var caller))
         {
             return Unauthorized();
         }
         var booking = store.FindBooking(id);
-        return booking is null ? NotFound() : Details(booking);
+        if (booking is null || booking.CustomerId != caller)
+        {
+            return NotFound();
+        }
+        return Details(booking);
     }
 
     [HttpPost]
