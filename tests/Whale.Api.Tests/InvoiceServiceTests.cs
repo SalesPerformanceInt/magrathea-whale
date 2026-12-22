@@ -45,4 +45,19 @@ public sealed class InvoiceServiceTests
         Assert.AreEqual(11.75m, invoice.Tax);
         Assert.AreEqual(199.75m, invoice.Total);
     }
+
+    [TestMethod]
+    public void TEST1_194_ForBooking_TwoMorningAdults_RoundsHalfCentTaxUp()
+    {
+        var store = new InMemoryBookingStore([Morning]);
+        var customers = new Mock<ICustomerDirectory>();
+        customers.Setup(c => c.Find(7)).Returns(new Customer(7, "user@example.com", "Test User", ""));
+        var service = new InvoiceService(store, customers.Object);
+
+        var invoice = service.ForBooking(new Booking(56, Morning.Id, 7, 2, 0, DateTimeOffset.UnixEpoch));
+
+        Assert.AreEqual(90.00m, invoice.Subtotal);
+        Assert.AreEqual(5.63m, invoice.Tax, "6.25% of $90.00 is $5.625, which rounds to $5.63");
+        Assert.AreEqual(95.63m, invoice.Total);
+    }
 }
